@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="th">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <title>วิ่ง — สถิติ</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #000;
+            color: #f4f4f4;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Thonburi', 'Sarabun', 'Noto Sans Thai', 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 400;
+            -webkit-font-smoothing: antialiased
+        }
+
+        .app {
+            max-width: 385px;
+            margin: auto;
+            min-height: 100vh;
+            padding: 24px 17px 70px
+        }
+
+        .status {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 22px;
+            font-size: 15.3px;
+            font-weight: 500;
+            margin-bottom: 55px
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            font-size: 15.3px;
+            margin-bottom: 28px
+        }
+
+        .updown {
+            margin-left: 6px
+        }
+
+        .back {
+            position: absolute;
+            left: 7px;
+            font-size: 27px;
+            font-weight: 200
+        }
+
+        .tabs {
+            display: flex;
+            background: #1d1d1f;
+            border-radius: 16px;
+            padding: 4px;
+            gap: 2px
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 11px 0;
+            border-radius: 13px;
+            color: #bdbdbf;
+            font-size: 12.6px;
+            cursor: pointer
+        }
+
+        .tab.active {
+            background: #3b3b3d;
+            color: white
+        }
+
+        .years {
+            display: flex;
+            justify-content: flex-start;
+            gap: 44px;
+            margin: 28px 0 22px;
+            padding-right: 40px;
+            font-size: 10.8px
+        }
+
+        .years span {
+            color: #5a5a5e;
+            cursor: pointer
+        }
+
+        .years .selected {
+            color: white
+        }
+
+        .summary {
+            display: flex;
+            justify-content: flex-start;
+            align-items: baseline;
+            gap: 10px;
+            white-space: nowrap;
+            margin: 0 2px 28px
+        }
+
+        .metric {
+            font-size: clamp(12.6px, 4vw, 16.2px);
+            font-weight: 600;
+            letter-spacing: 0;
+            
+        }
+
+        .metric small {
+            font-size: 8.1px;
+            font-weight: 400
+        }
+
+        .chart-area {
+            position: relative;
+            height: 285px;
+            margin: 0 0 48px 0;
+            padding-right: 0
+        }
+
+        .plot {
+            position: relative;
+            height: 255px;
+            margin-right: 30px;
+            border-left: 1px dashed #2a2a2a;
+            border-right: 1px dashed #2a2a2a
+        }
+
+        .gridline {
+            position: absolute;
+            left: 0;
+            right: 0;
+            border-top: 1px dashed #3a3a3a
+        }
+
+        .bars {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            align-items: end
+        }
+
+        .bar-cell {
+            height: 100%;
+            display: flex;
+            align-items: end;
+            justify-content: center;
+            cursor: pointer;
+            position: relative
+        }
+
+        .bar {
+            width: 7px;
+            min-height: 0;
+            background: #49a9e7;
+            border-radius: 5px 5px 0 0;
+            transition: height .2s
+        }
+
+        .bar-cell.selected .bar {
+            background: #8ad5ff;
+            width: 10px
+        }
+
+        .months {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            font-size: 9px;
+            font-weight: 400;
+            color: #666;
+            text-align: center;
+            margin: 9px 30px 0 0
+        }
+
+        .axis {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 30px;
+            padding-left: 6px;
+            height: 255px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 9px;
+            font-weight: 400;
+            color: #666;
+            transform: translateY(-8px)
+        }
+
+        .month-title {
+            color: #8c91a7;
+            font-size: 12px;
+            margin: 0 0 22px 14px
+        }
+
+        .run-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #1c1c1e;
+            border-radius: 16px;
+            padding: 20px 16px;
+            margin-bottom: 14px;
+            min-height: 80px;
+        }
+
+        .run-icon {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            object-fit: contain
+        }
+
+        .run-body {
+            flex: 1;
+            min-width: 0
+        }
+
+        .run-name {
+            font-size: 14px
+        }
+
+        .run-detail {
+            font-size: 14px;
+            white-space: nowrap;
+            margin: 5px 0 0px;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .run-date {
+            color: #8c8c91;
+            font-size: 10.8px;
+            white-space: nowrap
+        }
+
+        .chevron {
+            color: #777;
+            font-size: 18px
+        }
+
+        .edit {
+            border: 1px solid #333;
+            border-radius: 18px;
+            padding: 17px;
+            margin: 28px 0 25px;
+            background: #111
+        }
+
+        .edit h2 {
+            font-size: 15.3px;
+            margin: 0 0 8px
+        }
+
+        .edit p {
+            font-size: 11.7px;
+            color: #aaa;
+            line-height: 1.5;
+            margin: 0 0 14px
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px
+        }
+
+        .field label {
+            display: block;
+            color: #aaa;
+            font-size: 10.8px;
+            margin-bottom: 5px
+        }
+
+        .field input {
+            width: 100%;
+            background: #242426;
+            border: 1px solid #444;
+            border-radius: 8px;
+            color: white;
+            padding: 10px 5px;
+            text-align: center;
+            font-size: 13.5px
+        }
+
+        .actions {
+            display: flex;
+            gap: 9px;
+            margin-top: 15px
+        }
+
+        button {
+            border: 0;
+            border-radius: 10px;
+            padding: 11px 13px;
+            background: #339fe3;
+            color: #fff;
+            font-size: 12.6px;
+            cursor: pointer
+        }
+
+        button.secondary {
+            background: #333
+        }
+
+        .hint {
+            font-size: 10.8px;
+            color: #777;
+            margin-top: 10px
+        }
+
+        .selected-note {
+            color: #8ecdf5;
+            font-size: 11.7px;
+            margin: 0 0 14px
+        }
+
+        .hidden {
+            display: none
+        }
+
+        @media(min-width:650px) {
+            .app {
+                border-left: 1px solid #191919;
+                border-right: 1px solid #191919
+            }
+
+            .metric {
+                font-size: 16.2px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app">
+        <div class="status"><span>03:17 ☾</span><span>▮▮▮ 5G ▰ 80</span></div>
+        <div class="header"><span class="back">‹</span>วิ่ง<svg class="updown" width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l4-4 4 4"/><path d="M2 11l4 4 4-4"/></svg></div>
+        <div class="tabs">
+            <div class="tab" data-tab="week">สัปดาห์</div>
+            <div class="tab" data-tab="month">เดือน</div>
+            <div class="tab active" data-tab="year">ปี</div>
+            <div class="tab" data-tab="all">ทั้งหมด</div>
+        </div>
+        <div class="years" style="padding: 0% 20% 0%;"><span data-year="2025">2568</span><span class="selected" data-year="2026">2569</span></div>
+        <div class="summary">
+            <div class="metric" id="duration" style="padding: 0% 2.2% 0%;">124:45:00</div>
+            <div class="metric"><span id="distance">497.39</span> <small>กม.</small></div>
+            <div class="metric"><span id="calories">40212</span> <small>kcal</small></div>
+            <div class="metric" style="padding: 0% 5% 0%;"><span id="runs">77</span> <small>ครั้ง</small></div>
+        </div>
+        <div class="chart-area">
+            <div class="plot" id="plot">
+                <div class="gridline" style="top:0%"></div>
+                <div class="gridline" style="top:20%"></div>
+                <div class="gridline" style="top:40%"></div>
+                <div class="gridline" style="top:60%"></div>
+                <div class="gridline" style="top:80%"></div>
+                <div class="gridline" style="top:100%"></div>
+                <div class="bars" id="bars"></div>
+            </div>
+            <div class="months" id="months"></div>
+            <div class="axis" id="axis"></div>
+        </div>
+        <div class="month-title" id="monthTitle">ธ.ค. 2569</div>
+        <div id="activities">
+            <div class="run-card">
+                <img class="run-icon" src="run-icon.png" alt="ลู่วิ่ง">
+                <div class="run-body">
+                    <div class="run-name">ลู่วิ่ง</div>
+                    <div class="run-detail">15.4 กม., 2 ชม. 25 นาที 42 วิ</div>
+                </div>
+                <div class="run-date">14/12</div>
+                <div class="chevron">›</div>
+            </div>
+            <div class="run-card">
+                <img class="run-icon" src="run-icon.png" alt="ลู่วิ่ง">
+                <div class="run-body">
+                    <div class="run-name">ลู่วิ่ง</div>
+                    <div class="run-detail">8.45 กม., 1 ชม. 45 นาที 43 วิ</div>
+                </div>
+                <div class="run-date">13/12</div>
+                <div class="chevron">›</div>
+            </div>
+            <div class="run-card">
+                <img class="run-icon" src="run-icon.png" alt="ลู่วิ่ง">
+                <div class="run-body">
+                    <div class="run-name">ลู่วิ่ง</div>
+                    <div class="run-detail">6.5 กม., 1 ชม. 8 นาที 31 วิ</div>
+                </div>
+                <div class="run-date">13/12</div>
+                <div class="chevron">›</div>
+            </div>
+        </div>
+        <section class="edit">
+            <h2>ปรับแต่งกราฟ</h2>
+            <p>ตัวเลขเริ่มต้นของกราฟรายเดือนเป็นค่าประมาณจากภาพ เนื่องจากภาพแสดงกราฟพลังงาน (kcal) ไม่ใช่ระยะทางโดยตรง
+                คุณสามารถปรับความสูงของแท่งได้โดยแก้ค่า kcal หรือแตะแท่งกราฟ</p>
+            <div class="selected-note" id="selectedNote">เลือกเดือนบนกราฟเพื่อแก้ไข</div>
+            <div class="fields" id="fields"></div>
+            <div class="actions"><button id="save">บันทึกข้อมูล</button><button class="secondary"
+                    id="reset">คืนค่าเริ่มต้น</button></div>
+            <div class="hint">บันทึกในอุปกรณ์ด้วย localStorage • แก้ไขข้อมูลแล้วกราฟเปลี่ยนทันที</div>
+        </section>
+    </main>
+    <script>
+        const initial = [0, 0, 290, 365, 410, 130, 0, 380, 2100, 980, 160, 2570]; const key = 'running-chart-2026-v1'; let values; try { values = JSON.parse(localStorage.getItem(key)) || initial.slice() } catch { values = initial.slice() } let selected = -1, year = 2026; const names = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']; const bars = document.getElementById('bars'), months = document.getElementById('months'), fields = document.getElementById('fields'), axis = document.getElementById('axis'); function render() { let max = Math.max(3200, Math.ceil(Math.max(...values) / 640) * 640); bars.innerHTML = ''; months.innerHTML = ''; axis.innerHTML = ''; values.forEach((v, i) => { let cell = document.createElement('div'); cell.className = 'bar-cell' + (selected === i ? ' selected' : ''); cell.title = names[i] + ': ' + v.toLocaleString() + ' kcal'; cell.innerHTML = '<div class="bar" style="height:' + Math.max(0, Math.min(100, v / max * 100)) + '%"></div>'; cell.onclick = () => { selected = i; render(); document.getElementById('f' + i).focus() }; bars.appendChild(cell); let m = document.createElement('span'); m.textContent = i + 1; months.appendChild(m) }); for (let i = 5; i >= 0; i--) { let s = document.createElement('span'); s.textContent = Math.round(max * i / 5).toLocaleString('en-US'); axis.appendChild(s) } fields.innerHTML = ''; values.forEach((v, i) => { let d = document.createElement('div'); d.className = 'field'; d.innerHTML = '<label for="f' + i + '">' + names[i] + '</label><input type="number" min="0" step="1" id="f' + i + '" value="' + v + '">'; fields.appendChild(d); d.querySelector('input').oninput = e => { values[i] = Math.max(0, Number(e.target.value) || 0); updateBarsOnly() } }); document.getElementById('selectedNote').textContent = selected < 0 ? 'เลือกเดือนบนกราฟเพื่อแก้ไข' : 'กำลังแก้ไข ' + names[selected] + ' — ' + values[selected].toLocaleString() + ' kcal' } function updateBarsOnly() { let max = Math.max(3200, Math.ceil(Math.max(...values) / 640) * 640);[...bars.children].forEach((c, i) => c.firstElementChild.style.height = Math.min(100, values[i] / max * 100) + '%');[...axis.children].forEach((c, i) => c.textContent = Math.round(max * (5 - i) / 5).toLocaleString('en-US')); if (selected >= 0) document.getElementById('selectedNote').textContent = 'กำลังแก้ไข ' + names[selected] + ' — ' + values[selected].toLocaleString() + ' kcal'; document.getElementById('calories').textContent = Math.round(values.reduce((a, b) => a + b, 0)).toLocaleString('en-US') } document.getElementById('save').onclick = () => { localStorage.setItem(key, JSON.stringify(values)); alert('บันทึกกราฟเรียบร้อยแล้ว') }; document.getElementById('reset').onclick = () => { values = initial.slice(); selected = -1; localStorage.removeItem(key); document.getElementById('calories').textContent = '40212'; render() }; document.querySelectorAll('.tab').forEach(t => t.onclick = () => { document.querySelectorAll('.tab').forEach(x => x.classList.remove('active')); t.classList.add('active'); if (t.dataset.tab !== 'year') alert('หน้าจอนี้จำลองข้อมูลรายปีตามภาพต้นฉบับ — สามารถต่อยอดมุมมองอื่นได้') }); document.querySelectorAll('[data-year]').forEach(t => t.onclick = () => { if (t.dataset.year === '2025') { alert('ยังไม่มีข้อมูลปี 2568 ในภาพต้นฉบับ'); return } document.querySelectorAll('[data-year]').forEach(x => x.classList.remove('selected')); t.classList.add('selected') }); render();</script>
+</body>
+
+</html>
